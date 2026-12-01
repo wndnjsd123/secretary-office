@@ -1258,7 +1258,7 @@
               <span class="commute-time-pill" id="eveningTimePill">🚗 약 37분 · 21.2km</span>
             </div>
             <div class="commute-route">동구(직장) ➔ 울주군(집)</div>
-            <div class="commute-detail" id="eveningDetail">봉수로 → 염포산터널 → 아산로 → 강북로</div>
+            <div class="commute-detail" id="eveningDetail">아산로 → 강북로 → 울산고속도로</div>
           </div>
         </div>
         <div style="font-size:0.78rem; color:var(--text-sub); margin-top:2px;">
@@ -1811,15 +1811,16 @@
 
     renderCalendar();
 
-    /* 실시간 출퇴근 소요시간 불러오기 */
+    /* 실시간 출퇴근 소요시간 불러오기 (카카오내비 실시간 API 연동) */
+    const LIVE_COMMUTE_URL = 'https://script.google.com/macros/s/AKfycbxKjN-ywai9AzAb1L4EjXh6WH5R_a7O6PlHI1puPK-It2n7SfrKlT2dqwd2a1c8K6wS0g/exec';
     async function fetchCommuteTimes() {
       try {
-        const res = await fetch('commute.json?t=' + Date.now(), { cache: 'no-store' });
+        const res = await fetch(LIVE_COMMUTE_URL + '?t=' + Date.now(), { redirect: 'follow' });
         if (!res.ok) return;
         const data = await res.json();
         const badge = document.getElementById('commuteUpdatedBadge');
         if (badge && data.updated_at) {
-          badge.textContent = `${data.updated_at.slice(5)} 기준`;
+          badge.textContent = `${data.updated_at.slice(5)} 실시간`;
         }
         if (data.morning) {
           const mp = document.getElementById('morningTimePill');
