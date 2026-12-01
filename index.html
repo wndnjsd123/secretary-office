@@ -1233,35 +1233,33 @@
         <div class="cal-grid" id="calGrid"></div>
       </section>
 
-      <!-- 카카오맵 출퇴근 시간 -->
+      <!-- 실시간 출퇴근 소요시간 -->
       <section class="panel col-6">
         <div class="panel-header">
-          <h2 class="panel-title">🗺️ 카카오맵 출퇴근 길찾기</h2>
-          <span class="badge">자동차 기준</span>
+          <h2 class="panel-title">🚗 실시간 출퇴근 소요시간</h2>
+          <span class="badge" id="commuteUpdatedBadge">10:33 기준</span>
         </div>
         <div class="commute-list">
           <div class="commute-card morning">
             <div class="commute-head">
-              <span class="commute-badge">🌞 아침 출근 (08:30 도착 기준)</span>
-              <span class="commute-time-pill">🚗 약 49분 · 21.6km</span>
+              <span class="commute-badge">🌞 아침 출근</span>
+              <span class="commute-time-pill" id="morningTimePill">🚗 약 34분 · 21.1km</span>
             </div>
             <div class="commute-route">울주군(집) ➔ 동구(직장)</div>
-            <div class="commute-detail">07:40 출발 추천 · 울산고속도로 → 강북로 → 아산로 → 방어진순환도로</div>
-            <a class="kakao-btn" target="_blank" rel="noopener" href="https://map.kakao.com/">🗺️ 카카오맵 출근길 실시간 보기</a>
+            <div class="commute-detail" id="morningDetail">울산고속도로 → 강북로 → 아산로 → 방어진순환도로</div>
           </div>
 
           <div class="commute-card evening">
             <div class="commute-head">
-              <span class="commute-badge">🌙 저녁 퇴근 (16:30 출발 기준)</span>
-              <span class="commute-time-pill">🚗 약 53분 · 21.7km</span>
+              <span class="commute-badge">🌙 저녁 퇴근</span>
+              <span class="commute-time-pill" id="eveningTimePill">🚗 약 37분 · 21.2km</span>
             </div>
             <div class="commute-route">동구(직장) ➔ 울주군(집)</div>
-            <div class="commute-detail">17:22 도착 예상 · 아산로 → 강북로 → 태화로터리 → 시내 방면</div>
-            <a class="kakao-btn" target="_blank" rel="noopener" href="https://map.kakao.com/">🗺️ 카카오맵 퇴근길 실시간 보기</a>
+            <div class="commute-detail" id="eveningDetail">봉수로 → 염포산터널 → 아산로 → 강북로</div>
           </div>
         </div>
         <div style="font-size:0.78rem; color:var(--text-sub); margin-top:2px;">
-          * 예상 시간은 TMAP 출퇴근 시간대 예측(12/1 조회)이며, 버튼을 누르면 카카오맵에서 실시간 교통을 바로 열 수 있어요.
+          * TMAP 실시간 도로 교통 기준으로 출·퇴근 시간대마다 자동 갱신돼요.
         </div>
       </section>
     </main>
@@ -1808,6 +1806,33 @@
     }
 
     renderCalendar();
+
+    /* 실시간 출퇴근 소요시간 불러오기 */
+    async function fetchCommuteTimes() {
+      try {
+        const res = await fetch('commute.json?t=' + Date.now(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const badge = document.getElementById('commuteUpdatedBadge');
+        if (badge && data.updated_at) {
+          badge.textContent = `${data.updated_at.slice(5)} 기준`;
+        }
+        if (data.morning) {
+          const mp = document.getElementById('morningTimePill');
+          const md = document.getElementById('morningDetail');
+          if (mp) mp.textContent = `🚗 약 ${data.morning.duration_minutes}분 · ${data.morning.distance_km}km`;
+          if (md && data.morning.summary) md.textContent = data.morning.summary;
+        }
+        if (data.evening) {
+          const ep = document.getElementById('eveningTimePill');
+          const ed = document.getElementById('eveningDetail');
+          if (ep) ep.textContent = `🚗 약 ${data.evening.duration_minutes}분 · ${data.evening.distance_km}km`;
+          if (ed && data.evening.summary) ed.textContent = data.evening.summary;
+        }
+      } catch (_) {}
+    }
+    fetchCommuteTimes();
+    setInterval(fetchCommuteTimes, 60000);
   </script>
 </body>
 </html>

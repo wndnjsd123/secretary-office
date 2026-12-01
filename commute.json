@@ -1,0 +1,13 @@
+{
+  "updated_at": "2026-12-01 10:33",
+  "morning": {
+    "duration_minutes": 34,
+    "distance_km": 21.1,
+    "summary": "울산고속도로 → 강북로 → 아산로 → 방어진순환도로"
+  },
+  "evening": {
+    "duration_minutes": 37,
+    "distance_km": 21.2,
+    "summary": "봉수로 → 염포산터널 → 아산로 → 강북로"
+  }
+}
